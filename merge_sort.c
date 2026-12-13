@@ -3,7 +3,7 @@
 #include "merge_sort.h"
 
 void splitStack(Elem **Top, Elem **First, Elem **Second) {
-    int value;
+    long value;
     int count = 0;
 
     while (*Top != NULL) {
@@ -19,7 +19,7 @@ void splitStack(Elem **Top, Elem **First, Elem **Second) {
 
 void mergeStacks(Elem **First, Elem **Second, Elem **Result) {
     Elem *Temp = NULL;
-    int value;
+    long value;
 
     while (*First != NULL && *Second != NULL) {
         if ((*First)->inf > (*Second)->inf) {pop(First, &value);}

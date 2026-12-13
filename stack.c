@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include "stack.h"
 
-StackStatus push(Elem **Top, int value) {
+StackStatus push(Elem **Top, long value) {
     Elem *p;
 
     p = (Elem*)malloc(sizeof(Elem));
@@ -14,7 +14,7 @@ StackStatus push(Elem **Top, int value) {
 
     return STACK_SUCCESS;
 }
-StackStatus pop(Elem **Top, int *value) {
+StackStatus pop(Elem **Top, long *value) {
     Elem *p;
 
     if (*Top == NULL)
@@ -31,7 +31,7 @@ StackStatus pop(Elem **Top, int *value) {
 }
 void writeStack(FILE *fp, Elem **stack) {
     Elem *temp = NULL;
-    int value;
+    long value;
 
     while (*stack != NULL) {
         pop(stack, &value);
@@ -40,7 +40,7 @@ void writeStack(FILE *fp, Elem **stack) {
 
     while (temp != NULL) {
         pop(&temp, &value);
-        fprintf(fp, "%d ", value);
+        fprintf(fp, "%ld ", value);
         push(stack, value);
     }
 
@@ -48,7 +48,7 @@ void writeStack(FILE *fp, Elem **stack) {
 }
 void printStack(Elem **stack) {
     Elem *temp = NULL;
-    int value;
+    long value;
 
     while (*stack != NULL) {
         pop(stack, &value);
@@ -57,7 +57,7 @@ void printStack(Elem **stack) {
 
     while (temp != NULL) {
         pop(&temp, &value);
-        printf("%d ", value);
+        printf("%ld ", value);
         push(stack, value);
     }
 

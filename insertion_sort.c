@@ -13,8 +13,8 @@ StackStatus insertion_sort(Elem **stack) {
     Elem *sorted = NULL;
     Elem *temp = NULL;
 
-    int value;
-    int temp_value;
+    long value;
+    long temp_value;
 
     while (source != NULL) {
         if (pop(&source, &value) != STACK_SUCCESS) {

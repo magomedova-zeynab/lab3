@@ -13,8 +13,8 @@ typedef enum {
     STACK_EMPTY_ERROR
 } StackStatus;
 
-StackStatus push(Elem **Top, int value);
-StackStatus pop(Elem **Top, int *value);
+StackStatus push(Elem **Top, long value);
+StackStatus pop(Elem **Top, long *value);
 void freeStack(Elem **Top);
 void writeStack(FILE *fp, Elem **stack);
 void printStack(Elem **stack);
