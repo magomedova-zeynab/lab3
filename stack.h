@@ -1,14 +1,13 @@
 #ifndef STACK_H
 #define STACK_H
+#include <stdio.h>
 
-typedef struct Elem
-{
-    int inf;
+typedef struct Elem {
+    long inf;
     struct Elem *link;
 } Elem;
 
-typedef enum
-{
+typedef enum {
     STACK_SUCCESS,
     STACK_MEMORY_ERROR,
     STACK_EMPTY_ERROR
@@ -16,7 +15,8 @@ typedef enum
 
 StackStatus push(Elem **Top, int value);
 StackStatus pop(Elem **Top, int *value);
-void printStack(Elem *Top);
 void freeStack(Elem **Top);
+void writeStack(FILE *fp, Elem **stack);
+void printStack(Elem **stack);
 
 #endif

@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include "stack.h"
 
@@ -30,19 +29,39 @@ StackStatus pop(Elem **Top, int *value) {
 
     return STACK_SUCCESS;
 }
-void printStack(Elem *Top) {
-    Elem *p = Top;
+void writeStack(FILE *fp, Elem **stack) {
+    Elem *temp = NULL;
+    int value;
 
-    if (Top == NULL)
-    {
-        printf("Стек пуст\n");
-        return;
+    while (*stack != NULL) {
+        pop(stack, &value);
+        push(&temp, value);
     }
 
-    while (p != NULL) {
-        printf("%d\n", p->inf);
-        p = p->link;
+    while (temp != NULL) {
+        pop(&temp, &value);
+        fprintf(fp, "%d ", value);
+        push(stack, value);
     }
+
+    fprintf(fp, "\n");
+}
+void printStack(Elem **stack) {
+    Elem *temp = NULL;
+    int value;
+
+    while (*stack != NULL) {
+        pop(stack, &value);
+        push(&temp, value);
+    }
+
+    while (temp != NULL) {
+        pop(&temp, &value);
+        printf("%d ", value);
+        push(stack, value);
+    }
+
+    printf("\n");
 }
 void freeStack(Elem **Top){
     Elem *p;
