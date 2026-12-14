@@ -8,9 +8,10 @@
 
 int main(int argc, char *argv[]) {
     FILE *fp;
-    char line[256];
+    char line[50];
 
     if (argc == 1) {
+        char choice_line[10];
         Elem *stack = NULL;
         char *position;
         char *end;
@@ -66,7 +67,21 @@ int main(int argc, char *argv[]) {
         printf("2 — Сортировка слиянием\n");
         printf("Ваш выбор: ");
 
-        if (scanf("%d", &choice) != 1 || (choice != 1 && choice != 2)) {
+        if (fgets(choice_line, sizeof(choice_line), stdin) == NULL) {
+            printf("Ошибка ввода\n");
+            freeStack(&stack);
+            return 1;
+        }
+
+        position = choice_line;
+
+        while (*position == ' ' || *position == '\t') {position++;}
+
+        choice = (int)strtol(position, &end, 10);
+
+        while (*end == ' ' || *end == '\t' || *end == '\n') {end++;}
+
+        if (position == end || *end != '\0' || (choice != 1 && choice != 2)) {
             printf("Ошибка: неверный выбор сортировки\n");
             freeStack(&stack);
             return 1;
@@ -103,8 +118,8 @@ int main(int argc, char *argv[]) {
         freeStack(&stack);
     }
     else if (argc == 3 && strcmp(argv[1], "--file") == 0) {
-        char previous[256] = "";
-        char last[256] = "";
+        char previous[30] = "";
+        char last[30] = "";
 
         fp = fopen(argv[2], "r");
 
