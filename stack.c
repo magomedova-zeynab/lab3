@@ -7,6 +7,7 @@
 void initStack(Stack *stack) {
     stack->top = NULL;
 }
+
 int push(Stack *stack, long value) {
     Elem *p = (Elem*)malloc(sizeof(Elem));
 
@@ -33,8 +34,7 @@ char *stackToString(Stack *stack) {
     Stack temp;
     long value;
     char *str;
-    char buffer[32];
-    int length = 1;
+    char *position;
 
     initStack(&temp);
 
@@ -47,29 +47,19 @@ char *stackToString(Stack *stack) {
         }
     }
 
-    str = (char*)malloc(length);
+    str = (char*)malloc(40);
+
     if (str == NULL) {
         freeStack(&temp);
         return NULL;
     }
 
-    str[0] = '\0';
+    position = str;
 
     while (temp.top != NULL) {
         pop(&temp, &value);
-        sprintf(buffer, "%ld ", value);
 
-        length += strlen(buffer);
-
-        char *newStr = (char*)realloc(str, length);
-        if (newStr == NULL) {
-            free(str);
-            freeStack(&temp);
-            return NULL;
-        }
-
-        str = newStr;
-        strcat(str, buffer);
+        position += sprintf(position, "%ld ", value);
 
         if (push(stack, value) == -1) {
             free(str);
