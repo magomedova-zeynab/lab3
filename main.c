@@ -1,130 +1,30 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <limits.h>
+#include <string.h>
+
 #include "stack.h"
 #include "insertion_sort.h"
 #include "merge_sort.h"
 
 int main(int argc, char *argv[]) {
+    Stack stack;
     FILE *fp;
-    char line[50];
+    char line[40];
+    char previous[40] = "";
+    char last[40] = "";
+    char *position;
+    char *end;
+    long value;
+    int choice;
+    int repeat = 1;
+    int error = 0;
+    initStack(&stack);
 
-    if (argc == 1) {
-        char choice_line[10];
-        Elem *stack = NULL;
-        char *position;
-        char *end;
-        long value;
-        int count = 0;
-        int choice;
-
-        printf("Введите последовательность чисел через пробел:\n");
-
-        if (fgets(line, sizeof(line), stdin) == NULL) {
-            printf("Ошибка ввода\n");
-            return 1;
-        }
-
-        position = line;
-
-        while (*position != '\0' && *position != '\n') {
-            while (*position == ' ' || *position == '\t') {position++;}
-
-            if (*position == '\0' || *position == '\n') {break;}
-
-            value = strtol(position, &end, 10);
-
-            if (position == end || value < LONG_MIN || value > LONG_MAX) {
-                printf("Ошибка: некорректный ввод\n");
-                freeStack(&stack);
-                return 1;
-            }
-
-            if (push(&stack, value) != STACK_SUCCESS) {
-                printf("Ошибка выделения памяти\n");
-                freeStack(&stack);
-                return 1;
-            }
-
-            count++;
-            position = end;
-        }
-
-        if (count == 0) {
-            printf("Последовательность пуста\n");
-            freeStack(&stack);
-            return 1;
-        }
-
-        printf("Стек успешно создан. Количество элементов: %d\n", count);
-
-        printf("\nИсходная последовательность:\n");
-        printStack(&stack);
-
-        printf("\nВыберите метод сортировки:\n");
-        printf("1 — Сортировка вставками\n");
-        printf("2 — Сортировка слиянием\n");
-        printf("Ваш выбор: ");
-
-        if (fgets(choice_line, sizeof(choice_line), stdin) == NULL) {
-            printf("Ошибка ввода\n");
-            freeStack(&stack);
-            return 1;
-        }
-
-        position = choice_line;
-
-        while (*position == ' ' || *position == '\t') {position++;}
-
-        choice = (int)strtol(position, &end, 10);
-
-        while (*end == ' ' || *end == '\t' || *end == '\n') {end++;}
-
-        if (position == end || *end != '\0' || (choice != 1 && choice != 2)) {
-            printf("Ошибка: неверный выбор сортировки\n");
-            freeStack(&stack);
-            return 1;
-        }
-
-        fp = fopen("lab3.txt", "a");
-
-        if (fp == NULL) {
-            printf("Не удалось открыть файл lab3.txt\n");
-            freeStack(&stack);
-            return 1;
-        }
-
-        writeStack(fp, &stack);
-
-        if (choice == 1) {
-            insertion_sort(&stack);
-            printf("\nОтсортированная последовательность (сортировка вставками):\n");
-        }
-        else {
-            mergeSort(&stack);
-            printf("\nОтсортированная последовательность (сортировка слиянием):\n");
-        }
-
-        printStack(&stack);
-        writeStack(fp, &stack);
-
-        if (fclose(fp) != 0) {
-            printf("Ошибка при закрытии файла\n");
-            freeStack(&stack);
-            return 1;
-        }
-
-        freeStack(&stack);
-    }
-    else if (argc == 3 && strcmp(argv[1], "--file") == 0) {
-        char previous[30] = "";
-        char last[30] = "";
-
+    if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         fp = fopen(argv[2], "r");
 
         if (fp == NULL) {
-            printf("Не удалось открыть файл %s\n", argv[2]);
+            printf("Не удалось открыть файл.\n");
             return 1;
         }
 
@@ -133,17 +33,153 @@ int main(int argc, char *argv[]) {
             strcpy(last, line);
         }
 
-        printf("Последние две последовательности:\n");
-        printf("%s", previous);
-        printf("%s", last);
+        fclose(fp);
 
-        if (fclose(fp) != 0) {
-            printf("\nОшибка при закрытии файла\n");
+        if (previous[0] == '\0' || last[0] == '\0') {
+            printf("В файле недостаточно данных.\n");
             return 1;
+        }
+
+        printf("Исходная последовательность:\n%s", previous);
+        printf("Отсортированная последовательность:\n%s", last);
+
+        return 0;
+    }
+    else if (argc == 1) {
+        while (repeat == 1) {
+            initStack(&stack);
+            error = 0;
+
+            printf("Введите последовательность чисел через пробел:\n");
+            if (fgets(line, sizeof(line), stdin) == NULL) {
+                printf("Ошибка ввода.\n");
+                return 1;
+            }
+
+            position = line;
+            while (*position != '\0') {
+                while (*position == ' ' || *position == '\t' ||
+                    *position == '\n' || *position == '\r') {
+                    position++;
+                }
+
+                if (*position == '\0') {break;}
+
+                value = strtol(position, &end, 10);
+
+                if (position == end || (*end != ' ' && *end != '\t' &&
+                    *end != '\n' && *end != '\r' && *end != '\0')) {
+                    printf("Некорректный ввод. Попробуйте ввести последовательность снова.\n");
+                    freeStack(&stack);
+                    error = 1;
+                    break;
+                }
+
+                if (push(&stack, value) == -1) {
+                    printf("Ошибка выделения памяти.\n");
+                    freeStack(&stack);
+                    return 1;
+                }
+
+                position = end;
+            }
+
+            if (error == 1) {continue;}
+
+            if (stack.top == NULL) {
+                printf("Последовательность не должна быть пустой. Попробуйте снова.\n");
+                freeStack(&stack);
+                continue;
+            }
+
+            choice = 0;
+
+            while (choice != 1 && choice != 2) {
+                printf("\nВыберите метод сортировки:\n");
+                printf("1 — Сортировка прямыми включениями\n");
+                printf("2 — Сортировка слиянием\n");
+                printf("Ваш выбор: ");
+
+                if (fgets(line, sizeof(line), stdin) == NULL) {
+                    printf("Ошибка ввода.\n");
+                    freeStack(&stack);
+                    return 1;
+                }
+
+                if (strcmp(line, "1\n") == 0) {choice = 1;}
+                else if (strcmp(line, "2\n") == 0) {choice = 2;}
+                else {
+                    printf("Некорректный выбор. Попробуйте ещё раз.\n");
+                }
+            }
+
+            fp = fopen("lab3.txt", "a");
+
+            if (fp == NULL) {
+                printf("Не удалось открыть файл.\n");
+                freeStack(&stack);
+                return 1;
+            }
+
+            if (writeStack(fp, &stack) == -1) {
+                printf("Ошибка записи в файл.\n");
+                fclose(fp);
+                freeStack(&stack);
+                return 1;
+            }
+
+            if (choice == 1) {
+                if (insertionSort(&stack) == -1) {
+                    printf("Ошибка сортировки.\n");
+                    fclose(fp);
+                    freeStack(&stack);
+                    return 1;
+                }
+            }
+            else if (choice == 2) {
+                if (mergeSort(&stack) == -1) {
+                    printf("Ошибка сортировки.\n");
+                    fclose(fp);
+                    freeStack(&stack);
+                    return 1;
+                }
+            }
+
+            printf("\nОтсортированная последовательность:\n");
+            printStack(&stack);
+
+            if (writeStack(fp, &stack) == -1) {
+                printf("Ошибка записи в файл.\n");
+                fclose(fp);
+                freeStack(&stack);
+                return 1;
+            }
+
+            fclose(fp);
+
+            printf("\nХотите повторить работу?\n");
+            printf("1 — Да\n");
+            printf("2 — Нет\n");
+            printf("Ваш выбор: ");
+
+            if (fgets(line, sizeof(line), stdin) == NULL) {
+                printf("Не удалось считать строку.\n");
+                freeStack(&stack);
+                return 1;
+            }
+
+            if (strcmp(line, "1\n") == 0) {repeat = 1;}
+            else if (strcmp(line, "2\n") == 0) {repeat = 0;}
+            else {
+                printf("Некорректный выбор. Программа завершена.\n");
+                repeat = 0;
+            }
+
+            freeStack(&stack);
         }
     }
     else {
-        printf("Ошибка: неверные аргументы\n");
+        printf("Неверные аргументы командной строки.\n");
         return 1;
     }
 
