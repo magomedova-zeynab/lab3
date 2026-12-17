@@ -1,5 +1,6 @@
 #ifndef STACK_H
 #define STACK_H
+
 #include <stdio.h>
 
 typedef struct Elem {
@@ -7,16 +8,16 @@ typedef struct Elem {
     struct Elem *link;
 } Elem;
 
-typedef enum {
-    STACK_SUCCESS,
-    STACK_MEMORY_ERROR,
-    STACK_EMPTY_ERROR
-} StackStatus;
+typedef struct {
+    Elem *top;
+} Stack;
 
-StackStatus push(Elem **Top, long value);
-StackStatus pop(Elem **Top, long *value);
-void freeStack(Elem **Top);
-void writeStack(FILE *fp, Elem **stack);
-void printStack(Elem **stack);
+void initStack(Stack *stack);
+int push(Stack *stack, long value);
+int pop(Stack *stack, long *value);
+char *stackToString(Stack *stack);
+void printStack(Stack *stack);
+int writeStack(FILE *fp, Stack *stack);
+void freeStack(Stack *stack);
 
 #endif

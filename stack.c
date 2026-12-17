@@ -1,75 +1,116 @@
 #include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
 #include "stack.h"
 
-StackStatus push(Elem **Top, long value) {
-    Elem *p;
+void initStack(Stack *stack) {
+    stack->top = NULL;
+}
+int push(Stack *stack, long value) {
+    Elem *p = (Elem*)malloc(sizeof(Elem));
 
-    p = (Elem*)malloc(sizeof(Elem));
-
-    if (p == NULL) {return STACK_MEMORY_ERROR;}
+    if (p == NULL) {return -1;}
 
     p->inf = value;
-    p->link = *Top;
-    *Top = p;
+    p->link = stack->top;
+    stack->top = p;
 
-    return STACK_SUCCESS;
+    return 0;
 }
-StackStatus pop(Elem **Top, long *value) {
-    Elem *p;
 
-    if (*Top == NULL)
-    {
-        return STACK_EMPTY_ERROR;
-    }
+int pop(Stack *stack, long *value) {
+    Elem *p = stack->top;
 
-    p = *Top;
     *value = p->inf;
-    *Top = p->link;
+    stack->top = p->link;
     free(p);
 
-    return STACK_SUCCESS;
+    return 0;
 }
-void writeStack(FILE *fp, Elem **stack) {
-    Elem *temp = NULL;
+
+char *stackToString(Stack *stack) {
+    Stack temp;
+    long value;
+    char *str;
+    char buffer[32];
+    int length = 1;
+
+    initStack(&temp);
+
+    while (stack->top != NULL) {
+        pop(stack, &value);
+
+        if (push(&temp, value) == -1) {
+            freeStack(&temp);
+            return NULL;
+        }
+    }
+
+    str = (char*)malloc(length);
+    if (str == NULL) {
+        freeStack(&temp);
+        return NULL;
+    }
+
+    str[0] = '\0';
+
+    while (temp.top != NULL) {
+        pop(&temp, &value);
+        sprintf(buffer, "%ld ", value);
+
+        length += strlen(buffer);
+
+        char *newStr = (char*)realloc(str, length);
+        if (newStr == NULL) {
+            free(str);
+            freeStack(&temp);
+            return NULL;
+        }
+
+        str = newStr;
+        strcat(str, buffer);
+
+        if (push(stack, value) == -1) {
+            free(str);
+            freeStack(&temp);
+            return NULL;
+        }
+    }
+
+    return str;
+}
+
+void printStack(Stack *stack) {
+    char *str = stackToString(stack);
+
+    if (str == NULL) {
+        printf("Ошибка выделения памяти.\n");
+        return;
+    }
+
+    printf("%s\n", str);
+    free(str);
+}
+
+int writeStack(FILE *fp, Stack *stack) {
+    char *str = stackToString(stack);
+
+    if (str == NULL || fp == NULL) {
+        free(str);
+        return -1;
+    }
+
+    fprintf(fp, "%s\n", str);
+    free(str);
+
+    return 0;
+}
+
+void freeStack(Stack *stack) {
     long value;
 
-    while (*stack != NULL) {
+    while (stack->top != NULL) {
         pop(stack, &value);
-        push(&temp, value);
-    }
-
-    while (temp != NULL) {
-        pop(&temp, &value);
-        fprintf(fp, "%ld ", value);
-        push(stack, value);
-    }
-
-    fprintf(fp, "\n");
-}
-void printStack(Elem **stack) {
-    Elem *temp = NULL;
-    long value;
-
-    while (*stack != NULL) {
-        pop(stack, &value);
-        push(&temp, value);
-    }
-
-    while (temp != NULL) {
-        pop(&temp, &value);
-        printf("%ld ", value);
-        push(stack, value);
-    }
-
-    printf("\n");
-}
-void freeStack(Elem **Top){
-    Elem *p;
-
-    while (*Top != NULL)
-    {
-        p = *Top;
-        *Top = p->link;
-        free(p);
     }
 }
