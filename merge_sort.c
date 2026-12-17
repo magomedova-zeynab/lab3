@@ -2,60 +2,107 @@
 #include "stack.h"
 #include "merge_sort.h"
 
-void splitStack(Elem **Top, Elem **First, Elem **Second) {
+int clearStacks(Stack *First, Stack *Second, Stack *Temp, Stack *Result) {
+    freeStack(First);
+    freeStack(Second);
+    freeStack(Temp);
+    freeStack(Result);
+    return -1;
+}
+
+int splitStack(Stack *stack, Stack *First, Stack *Second) {
     long value;
     int count = 0;
 
-    while (*Top != NULL) {
-        pop(Top, &value);
+    while (stack->top != NULL) {
+        pop(stack, &value);
 
-        if (count % 2 == 0) {push(First, value);}
-        else {push(Second, value);}
+        if (count % 2 == 0) {
+            if (push(First, value) == -1) {
+                freeStack(stack);
+                freeStack(First);
+                freeStack(Second);
+                return -1;
+            }
+        }
+        else {
+            if (push(Second, value) == -1) {
+                freeStack(stack);
+                freeStack(First);
+                freeStack(Second);
+                return -1;
+            }
+        }
 
         count++;
     }
+
+    return 0;
 }
 
+int mergeStacks(Stack *First, Stack *Second, Stack *Result) {
+    Stack Temp;
+    long firstValue;
+    long secondValue;
 
-void mergeStacks(Elem **First, Elem **Second, Elem **Result) {
-    Elem *Temp = NULL;
-    long value;
+    initStack(&Temp);
 
-    while (*First != NULL && *Second != NULL) {
-        if ((*First)->inf > (*Second)->inf) {pop(First, &value);}
-        else {pop(Second, &value);}
-        push(&Temp, value);
+    while (First->top != NULL && Second->top != NULL) {
+        pop(First, &firstValue);
+        pop(Second, &secondValue);
+
+        if (firstValue > secondValue) {
+            if (push(&Temp, firstValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
+            if (push(Second, secondValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
+        }
+        else {
+            if (push(&Temp, secondValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
+            if (push(First, firstValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
+        }
     }
 
-    while (*First != NULL) {
-        pop(First, &value);
-        push(&Temp, value);
+    while (First->top != NULL) {
+        pop(First, &firstValue);
+        if (push(&Temp, firstValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
     }
 
-    while (*Second != NULL) {
-        pop(Second, &value);
-        push(&Temp, value);
+    while (Second->top != NULL) {
+        pop(Second, &secondValue);
+        if (push(&Temp, secondValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
     }
 
-    while (Temp != NULL) {
-        pop(&Temp, &value);
-        push(Result, value);
+    while (Temp.top != NULL) {
+        pop(&Temp, &firstValue);
+        if (push(Result, firstValue) == -1) {return clearStacks(First, Second, &Temp, Result);}
     }
+
+    return 0;
 }
 
-void mergeSort(Elem **Top) {
-    Elem *First = NULL;
-    Elem *Second = NULL;
-    Elem *Result = NULL;
+int mergeSort(Stack *stack) {
+    Stack First;
+    Stack Second;
 
-    if (*Top == NULL || (*Top)->link == NULL) {return;}
+    initStack(&First);
+    initStack(&Second);
 
-    splitStack(Top, &First, &Second);
+    if (stack->top->link == NULL) {return 0;}
 
-    mergeSort(&First);
-    mergeSort(&Second);
+    if (splitStack(stack, &First, &Second) == -1) {return -1;}
 
-    mergeStacks(&First, &Second, &Result);
+    if (mergeSort(&First) == -1) {
+        freeStack(&Second);
+        freeStack(stack);
+        return -1;
+    }
 
-    *Top = Result;
+    if (mergeSort(&Second) == -1) {
+        freeStack(&First);
+        freeStack(stack);
+        return -1;
+    }
+
+    if (mergeStacks(&First, &Second, stack) == -1) {return -1;}
+
+    return 0;
 }

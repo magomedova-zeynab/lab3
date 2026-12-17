@@ -3,8 +3,9 @@
 
 #include "stack.h"
 
-void splitStack(Elem **Top, Elem **First, Elem **Second);
-void mergeStacks(Elem **First, Elem **Second, Elem **Result);
-void mergeSort(Elem **Top);
+int clearStacks(Stack *First, Stack *Second, Stack *Temp, Stack *Result);
+int splitStack(Stack *stack, Stack *First, Stack *Second);
+int mergeStacks(Stack *First, Stack *Second, Stack *Result);
+int mergeSort(Stack *stack);
 
 #endif
