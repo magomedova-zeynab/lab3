@@ -2,7 +2,7 @@
 #include "stack.h"
 #include "merge_sort.h"
 
-int clearStacks(Stack *First, Stack *Second, Stack *Temp, Stack *Result) {
+static int clearStacks(Stack *First, Stack *Second, Stack *Temp, Stack *Result) {
     freeStack(First);
     freeStack(Second);
     freeStack(Temp);
@@ -10,7 +10,7 @@ int clearStacks(Stack *First, Stack *Second, Stack *Temp, Stack *Result) {
     return -1;
 }
 
-int splitStack(Stack *stack, Stack *First, Stack *Second) {
+static int splitStack(Stack *stack, Stack *First, Stack *Second) {
     long value;
     int count = 0;
 
@@ -40,7 +40,7 @@ int splitStack(Stack *stack, Stack *First, Stack *Second) {
     return 0;
 }
 
-int mergeStacks(Stack *First, Stack *Second, Stack *Result) {
+static int mergeStacks(Stack *First, Stack *Second, Stack *Result) {
     Stack Temp;
     long firstValue;
     long secondValue;
