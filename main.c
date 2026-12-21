@@ -59,9 +59,7 @@ int main(int argc, char *argv[]) {
             position = line;
             while (*position != '\0') {
                 while (*position == ' ' || *position == '\t' ||
-                    *position == '\n' || *position == '\r') {
-                    position++;
-                }
+                    *position == '\n' || *position == '\r') {position++;}
 
                 if (*position == '\0') {break;}
 
