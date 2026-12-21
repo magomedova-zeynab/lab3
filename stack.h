@@ -15,7 +15,7 @@ typedef struct {
 void initStack(Stack *stack);
 int push(Stack *stack, long value);
 int pop(Stack *stack, long *value);
-char *stackToString(Stack *stack);
+int stackToString(Stack *stack, char *str);
 void printStack(Stack *stack);
 int writeStack(FILE *fp, Stack *stack);
 void freeStack(Stack *stack);

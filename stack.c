@@ -30,10 +30,9 @@ int pop(Stack *stack, long *value) {
     return 0;
 }
 
-char *stackToString(Stack *stack) {
+int stackToString(Stack *stack, char *str) {
     Stack temp;
     long value;
-    char *str;
     char *position;
 
     initStack(&temp);
@@ -43,15 +42,8 @@ char *stackToString(Stack *stack) {
 
         if (push(&temp, value) == -1) {
             freeStack(&temp);
-            return NULL;
+            return -1;
         }
-    }
-
-    str = (char*)malloc(40);
-
-    if (str == NULL) {
-        freeStack(&temp);
-        return NULL;
     }
 
     position = str;
@@ -62,37 +54,34 @@ char *stackToString(Stack *stack) {
         position += sprintf(position, "%ld ", value);
 
         if (push(stack, value) == -1) {
-            free(str);
             freeStack(&temp);
-            return NULL;
+            str[0] = '\0';
+            return -1;
         }
     }
 
-    return str;
+    return 0;
 }
 
 void printStack(Stack *stack) {
-    char *str = stackToString(stack);
+    char str[40];
 
-    if (str == NULL) {
-        printf("Ошибка выделения памяти.\n");
+    if (stackToString(stack, str) == -1) {
+        printf("Ошибка преобразования стека.\n");
         return;
     }
 
     printf("%s\n", str);
-    free(str);
 }
 
 int writeStack(FILE *fp, Stack *stack) {
-    char *str = stackToString(stack);
+    char str[40];
 
-    if (str == NULL || fp == NULL) {
-        free(str);
-        return -1;
-    }
+    if (fp == NULL) {return -1;}
+
+    if (stackToString(stack, str) == -1) {return -1;}
 
     fprintf(fp, "%s\n", str);
-    free(str);
 
     return 0;
 }
