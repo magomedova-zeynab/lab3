@@ -97,6 +97,38 @@ int writeStack(FILE *fp, Stack *stack) {
     return 0;
 }
 
+int readStack(char *filename, Stack *stack) {
+    FILE *fp;
+    long value;
+    int result;
+
+    fp = fopen(filename, "r");
+
+    if (fp == NULL) {
+        printf("Ошибка открытия файла %s\n", filename);
+        return -1;
+    }
+
+    while ((result = fscanf(fp, "%ld", &value)) == 1) {
+        if (push(stack, value) != 0) {
+            printf("Ошибка выделения памяти\n");
+            freeStack(stack);
+            fclose(fp);
+            return -1;
+        }
+    }
+
+    if (result != EOF) {
+        printf("Ошибка чтения файла %s\n", filename);
+        freeStack(stack);
+        fclose(fp);
+        return -1;
+    }
+
+    fclose(fp);
+    return 0;
+}
+
 void freeStack(Stack *stack) {
     long value;
 

@@ -19,5 +19,6 @@ char *stackToString(Stack *stack);
 void printStack(Stack *stack);
 int writeStack(FILE *fp, Stack *stack);
 void freeStack(Stack *stack);
+int readStack(char *filename, Stack *stack);
 
 #endif
