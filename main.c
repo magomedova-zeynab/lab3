@@ -6,6 +6,62 @@
 #include "insertion_sort.h"
 #include "merge_sort.h"
 
+int stackToString(Stack *stack, char *str) {
+    Stack temp;
+    long value;
+    char *position;
+
+    temp.top = NULL;
+
+    while (stack->top != NULL) {
+        pop(stack, &value);
+
+        if (push(&temp, value) == -1) {
+            freeStack(&temp);
+            return -1;
+        }
+    }
+
+    position = str;
+
+    while (temp.top != NULL) {
+        pop(&temp, &value);
+
+        position += sprintf(position, "%ld ", value);
+
+        if (push(stack, value) == -1) {
+            freeStack(&temp);
+            str[0] = '\0';
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+void printStack(Stack *stack) {
+    char str[40];
+
+    if (stackToString(stack, str) == -1) {
+        printf("Ошибка преобразования стека.\n");
+        return;
+    }
+
+    printf("%s\n", str);
+}
+
+int writeStack(FILE *fp, Stack *stack) {
+    char str[40];
+
+    if (fp == NULL) {return -1;}
+
+    if (stackToString(stack, str) == -1) {return -1;}
+
+    fprintf(fp, "%s\n", str);
+
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     Stack stack;
     FILE *fp;
@@ -18,7 +74,7 @@ int main(int argc, char *argv[]) {
     int choice;
     int repeat = 1;
     int error = 0;
-    initStack(&stack);
+    stack.top = NULL;
 
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         fp = fopen(argv[2], "r");
@@ -47,7 +103,6 @@ int main(int argc, char *argv[]) {
     }
     else if (argc == 1) {
         while (repeat == 1) {
-            initStack(&stack);
             error = 0;
 
             printf("Введите последовательность чисел через пробел:\n");
