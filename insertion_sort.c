@@ -1,11 +1,5 @@
 #include "insertion_sort.h"
 
-static int clearSt(Stack *First, Stack *Second) {
-    freeStack(First);
-    freeStack(Second);
-    return -1;
-}
-
 int insertionSort(Stack *stack) {
     Stack temp;
     long value;
@@ -14,7 +8,7 @@ int insertionSort(Stack *stack) {
     temp.top = NULL;
     while (stack->top->link != NULL) {
         pop(stack, &value);
-        if (push(&temp, value) == -1) {return clearSt(stack, &temp);}
+        if (push(&temp, value) == -1) {return -1;}
     }
 
     while (temp.top != NULL) {
@@ -24,26 +18,26 @@ int insertionSort(Stack *stack) {
             pop(stack, &value);
 
             if (temp_value > value) {
-                if (push(stack, value) == -1)  {return clearSt(stack, &temp);}
+                if (push(stack, value) == -1)  {return -1;}
                 break;
             }
 
-            if (push(&temp, value) == -1)  {return clearSt(stack, &temp);}
+            if (push(&temp, value) == -1)  {return -1;}
         }
 
-        if (push(stack, temp_value) == -1)  {return clearSt(stack, &temp);}
+        if (push(stack, temp_value) == -1)  {return -1;}
 
         while (temp.top != NULL) {
             pop(stack, &value);
             pop(&temp, &temp_value);
 
             if (value <= temp_value) {
-                if (push(stack, value) == -1)  {return clearSt(stack, &temp);}
-                if (push(stack, temp_value) == -1)  {return clearSt(stack, &temp);}
+                if (push(stack, value) == -1)  {return -1;}
+                if (push(stack, temp_value) == -1)  {return -1;}
             }
             else {
-                if (push(stack, value) == -1)  {return clearSt(stack, &temp);}
-                if (push(&temp, temp_value) == -1)  {return clearSt(stack, &temp);}
+                if (push(stack, value) == -1)  {return -1;}
+                if (push(&temp, temp_value) == -1)  {return -1;}
 
                 break;
             }
