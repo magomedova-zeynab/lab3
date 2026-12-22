@@ -11,7 +11,7 @@ int insertionSort(Stack *stack) {
     long value;
     long temp_value;
 
-    initStack(&temp);
+    temp.top = NULL;
     while (stack->top->link != NULL) {
         pop(stack, &value);
         if (push(&temp, value) == -1) {return clearSt(stack, &temp);}

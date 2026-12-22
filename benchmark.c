@@ -4,19 +4,51 @@
 #include "insertion_sort.h"
 #include "merge_sort.h"
 
+int readStack(char *filename, Stack *stack) {
+    FILE *fp;
+    long value;
+    int result;
+
+    fp = fopen(filename, "r");
+
+    if (fp == NULL) {
+        printf("Ошибка открытия файла %s\n", filename);
+        return -1;
+    }
+
+    while ((result = fscanf(fp, "%ld", &value)) == 1) {
+        if (push(stack, value) != 0) {
+            printf("Ошибка выделения памяти\n");
+            freeStack(stack);
+            fclose(fp);
+            return -1;
+        }
+    }
+
+    if (result != EOF) {
+        printf("Ошибка чтения файла %s\n", filename);
+        freeStack(stack);
+        fclose(fp);
+        return -1;
+    }
+
+    fclose(fp);
+    return 0;
+}
+
 int main() {
     char *files[] = {
         "tests/test_10.txt",
-        "tests/test_30.txt",
         "tests/test_50.txt",
         "tests/test_100.txt",
         "tests/test_200.txt",
         "tests/test_500.txt",
         "tests/test_1000.txt",
-        "tests/test_2000.txt"
+        "tests/test_2000.txt",
+        "tests/test_5000.txt"
     };
 
-    int sizes[] = {10, 30, 50, 100, 200, 500, 1000, 2000};
+    int sizes[] = {10, 50, 100, 200, 500, 1000, 2000, 5000};
     int count = 8;
     int i;
 
@@ -39,8 +71,8 @@ int main() {
     fprintf(fp, "size,insertion_sort,merge_sort\n");
 
     for (i = 0; i < count; i++) {
-        initStack(&stack1);
-        initStack(&stack2);
+        stack1.top = NULL;
+        stack2.top = NULL;
 
         if (readStack(files[i], &stack1) != 0 ||
             readStack(files[i], &stack2) != 0) {
