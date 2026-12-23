@@ -45,10 +45,11 @@ int main() {
         "tests/test_500.txt",
         "tests/test_1000.txt",
         "tests/test_2000.txt",
-        "tests/test_5000.txt"
+        "tests/test_5000.txt",
+        "tests/test_10000.txt"
     };
 
-    int sizes[] = {10, 50, 100, 200, 500, 1000, 2000, 5000};
+    int sizes[] = {10, 50, 100, 200, 500, 1000, 2000, 5000, 10000};
     int count = 8;
     int i;
 
