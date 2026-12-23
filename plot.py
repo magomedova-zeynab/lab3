@@ -36,11 +36,10 @@ k_insertion = (
     (log_insertion[-1] - log_insertion[0]) /
     (log_sizes[-1] - log_sizes[0])
 )
-
 k_merge = (
     (log_merge[-1] - log_merge[0]) /
     (log_sizes[-1] - log_sizes[0])
 )
 
-print("Угловой коэффициент сортировки вставками:", k_insertion)
-print("Угловой коэффициент сортировки слиянием:", k_merge)
+# print("Угловой коэффициент сортировки вставками:", k_insertion)
+# print("Угловой коэффициент сортировки слиянием:", k_merge)
